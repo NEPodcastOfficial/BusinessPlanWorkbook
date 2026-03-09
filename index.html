@@ -1,0 +1,299 @@
+import React, { useState, useRef } from 'react';
+import { 
+  Save, 
+  Upload, 
+  ClipboardList, 
+  Target, 
+  TrendingUp, 
+  Users, 
+  Settings, 
+  DollarSign, 
+  CheckCircle,
+  ChevronRight,
+  ChevronLeft,
+  Download,
+  FileText,
+  Briefcase,
+  ShieldCheck,
+  Paintbrush,
+  Wind
+} from 'lucide-react';
+
+const BusinessPlanWorkbook = () => {
+  const [activeSection, setActiveSection] = useState(0);
+  const [formData, setFormData] = useState({});
+  const [showSuccess, setShowSuccess] = useState(false);
+  const fileInputRef = useRef(null);
+
+  const sections = [
+    {
+      id: 'executive',
+      title: '1. Executive Summary',
+      icon: <FileText className="w-5 h-5" />,
+      description: 'The "Elevator Pitch" of the business. Summarize the vision for both the painting and cleaning divisions.',
+      questions: [
+        { id: 'biz_name', label: 'Business Name', placeholder: 'e.g., Fresh Start Painting & Cleaning', type: 'text' },
+        { id: 'mission', label: 'Mission Statement', placeholder: 'What is the core purpose of your business?', type: 'textarea' },
+        { id: 'problem_solved', label: 'Problem Statement', placeholder: 'What specific pain points are you solving for homeowners/businesses?', type: 'textarea' },
+        { id: 'summary_goals', label: 'Primary Goals (Year 1)', placeholder: 'What does success look like in 12 months?', type: 'textarea' }
+      ]
+    },
+    {
+      id: 'company',
+      title: '2. Company Overview',
+      icon: <Briefcase className="w-5 h-5" />,
+      description: 'Structure, ownership, and the unique value proposition of combining these two trades.',
+      questions: [
+        { id: 'legal_structure', label: 'Legal Structure', placeholder: 'LLC, Sole Proprietorship, etc.', type: 'text' },
+        { id: 'ownership', label: 'Ownership & Experience', placeholder: 'Describe your background in painting or cleaning.', type: 'textarea' },
+        { id: 'synergy', label: 'Dual-Service Advantage', placeholder: 'How does offering both painting and carpet cleaning benefit the customer?', type: 'textarea' },
+        { id: 'location', label: 'Service Area', placeholder: 'Which cities or counties will you cover?', type: 'text' }
+      ]
+    },
+    {
+      id: 'market',
+      title: '3. Market Analysis',
+      icon: <Target className="w-5 h-5" />,
+      description: 'Understanding the local demand for cleaning and painting services.',
+      questions: [
+        { id: 'target_customer', label: 'Ideal Customer Profile', placeholder: 'e.g., Realtors, Property Managers, Residential Homeowners', type: 'textarea' },
+        { id: 'competitor_analysis', label: 'Competitor Gaps', placeholder: 'What are other local painters/cleaners missing?', type: 'textarea' },
+        { id: 'market_size', label: 'Market Demand', placeholder: 'Is there a specific seasonal trend for these services in your area?', type: 'textarea' }
+      ]
+    },
+    {
+      id: 'services',
+      title: '4. Service & Operations',
+      icon: <Settings className="w-5 h-5" />,
+      description: 'The technical details: Equipment, supplies, and workflow.',
+      questions: [
+        { id: 'painting_details', label: 'Painting Services Offered', placeholder: 'Interior, Exterior, Cabinetry, Deck Staining?', type: 'textarea' },
+        { id: 'cleaning_details', label: 'Cleaning Services Offered', placeholder: 'Steam cleaning, upholstery, pet stain removal?', type: 'textarea' },
+        { id: 'equipment_list', label: 'Essential Equipment', placeholder: 'Sprayers, Vans, Portable Extractors, etc.', type: 'textarea' },
+        { id: 'suppliers', label: 'Key Suppliers', placeholder: 'Paint brands, chemical wholesalers, etc.', type: 'text' }
+      ]
+    },
+    {
+      id: 'marketing',
+      title: '5. Marketing & Sales Strategy',
+      icon: <TrendingUp className="w-5 h-5" />,
+      description: 'How you will find customers and keep them.',
+      questions: [
+        { id: 'lead_gen', label: 'Lead Generation Channels', placeholder: 'Google LSA, Facebook Ads, Door Hangers, Realtor Referrals?', type: 'textarea' },
+        { id: 'pricing_strategy', label: 'Pricing Model', placeholder: 'Flat rate per room? Sq Ft pricing? Hourly?', type: 'textarea' },
+        { id: 'loyalty', label: 'Retention Strategy', placeholder: 'How will you get a painting client to book a carpet cleaning?', type: 'textarea' }
+      ]
+    },
+    {
+      id: 'financials',
+      title: '6. Financial Plan',
+      icon: <DollarSign className="w-5 h-5" />,
+      description: 'The numbers that make the business viable.',
+      questions: [
+        { id: 'startup_costs', label: 'Estimated Startup Costs', placeholder: 'Breakdown of initial investment needed.', type: 'textarea' },
+        { id: 'revenue_projections', label: 'Year 1 Revenue Goal', placeholder: 'Expected monthly/annual earnings.', type: 'text' },
+        { id: 'break_even', label: 'Break-even Analysis', placeholder: 'How many jobs per month do you need to cover overhead?', type: 'textarea' }
+      ]
+    }
+  ];
+
+  const handleInputChange = (id, value) => {
+    setFormData(prev => ({ ...prev, [id]: value }));
+  };
+
+  const exportData = () => {
+    const dataStr = JSON.stringify(formData, null, 2);
+    const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+    
+    const exportFileDefaultName = `${formData.biz_name || 'BusinessPlan'}_Workbook.json`;
+    
+    const linkElement = document.createElement('a');
+    linkElement.setAttribute('href', dataUri);
+    linkElement.setAttribute('download', exportFileDefaultName);
+    linkElement.click();
+    
+    setShowSuccess(true);
+    setTimeout(() => setShowSuccess(false), 3000);
+  };
+
+  const importData = (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const json = JSON.parse(e.target.result);
+        setFormData(json);
+        alert('Workbook data loaded successfully!');
+      } catch (err) {
+        alert('Error reading file. Please make sure it is a valid workbook JSON.');
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  const progress = Math.round((Object.keys(formData).filter(k => formData[k]).length / sections.reduce((acc, s) => acc + s.questions.length, 0)) * 100);
+
+  return (
+    <div className="min-h-screen bg-slate-50 p-4 md:p-8 font-sans text-slate-900">
+      <div className="max-w-5xl mx-auto">
+        {/* Header */}
+        <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+          <div>
+            <h1 className="text-3xl font-bold text-indigo-900 flex items-center gap-2">
+              <ClipboardList className="text-indigo-600" />
+              Service Pro Business Workbook
+            </h1>
+            <p className="text-slate-500 mt-1">Carpet, Upholstery & Painting Business Planner</p>
+          </div>
+          
+          <div className="flex items-center gap-3">
+            <button 
+              onClick={() => fileInputRef.current.click()}
+              className="flex items-center gap-2 px-4 py-2 border border-slate-300 rounded-lg hover:bg-white transition-colors text-sm font-medium"
+            >
+              <Upload size={18} />
+              Import Progress
+            </button>
+            <input 
+              type="file" 
+              ref={fileInputRef} 
+              className="hidden" 
+              accept=".json"
+              onChange={importData}
+            />
+            <button 
+              onClick={exportData}
+              className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 shadow-sm transition-colors text-sm font-medium"
+            >
+              <Download size={18} />
+              Save & Export
+            </button>
+          </div>
+        </header>
+
+        {/* Progress Bar */}
+        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm mb-6">
+          <div className="flex justify-between items-center mb-2">
+            <span className="text-sm font-semibold text-slate-600">Overall Progress</span>
+            <span className="text-sm font-bold text-indigo-600">{progress}%</span>
+          </div>
+          <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+            <div 
+              className="bg-indigo-600 h-full transition-all duration-500 ease-out"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+          {/* Navigation Sidebar */}
+          <nav className="space-y-2">
+            {sections.map((section, index) => (
+              <button
+                key={section.id}
+                onClick={() => setActiveSection(index)}
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-all ${
+                  activeSection === index 
+                    ? 'bg-indigo-50 text-indigo-700 border-l-4 border-indigo-600 shadow-sm' 
+                    : 'text-slate-500 hover:bg-slate-100'
+                }`}
+              >
+                {section.icon}
+                <span className="font-medium text-sm">{section.title}</span>
+              </button>
+            ))}
+          </nav>
+
+          {/* Form Content */}
+          <main className="md:col-span-3 bg-white rounded-2xl border border-slate-200 shadow-md overflow-hidden flex flex-col min-h-[500px]">
+            <div className="p-6 border-b border-slate-100 bg-slate-50/50">
+              <h2 className="text-xl font-bold flex items-center gap-2">
+                {sections[activeSection].icon}
+                {sections[activeSection].title}
+              </h2>
+              <p className="text-slate-500 text-sm mt-1">{sections[activeSection].description}</p>
+            </div>
+
+            <div className="p-8 flex-grow space-y-6">
+              {sections[activeSection].questions.map((q) => (
+                <div key={q.id} className="space-y-2">
+                  <label className="block text-sm font-bold text-slate-700">
+                    {q.label}
+                  </label>
+                  {q.type === 'textarea' ? (
+                    <textarea
+                      rows={4}
+                      placeholder={q.placeholder}
+                      value={formData[q.id] || ''}
+                      onChange={(e) => handleInputChange(q.id, e.target.value)}
+                      className="w-full p-3 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all resize-none bg-slate-50/30"
+                    />
+                  ) : (
+                    <input
+                      type="text"
+                      placeholder={q.placeholder}
+                      value={formData[q.id] || ''}
+                      onChange={(e) => handleInputChange(q.id, e.target.value)}
+                      className="w-full p-3 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all bg-slate-50/30"
+                    />
+                  )}
+                </div>
+              ))}
+            </div>
+
+            <div className="p-6 bg-slate-50 border-t border-slate-100 flex justify-between">
+              <button
+                disabled={activeSection === 0}
+                onClick={() => setActiveSection(prev => prev - 1)}
+                className="flex items-center gap-2 px-4 py-2 text-slate-600 font-medium disabled:opacity-30"
+              >
+                <ChevronLeft size={20} />
+                Previous
+              </button>
+              
+              {activeSection < sections.length - 1 ? (
+                <button
+                  onClick={() => setActiveSection(prev => prev + 1)}
+                  className="flex items-center gap-2 px-6 py-2 bg-slate-800 text-white rounded-lg hover:bg-slate-900 transition-colors shadow-sm font-medium"
+                >
+                  Next Section
+                  <ChevronRight size={20} />
+                </button>
+              ) : (
+                <button
+                  onClick={exportData}
+                  className="flex items-center gap-2 px-6 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors shadow-sm font-bold animate-pulse"
+                >
+                  <CheckCircle size={20} />
+                  Complete & Save
+                </button>
+              )}
+            </div>
+          </main>
+        </div>
+
+        {/* Footer / Info */}
+        <footer className="mt-12 text-center text-slate-400 text-sm">
+          <div className="flex justify-center items-center gap-6 mb-4">
+             <div className="flex items-center gap-1"><ShieldCheck size={16}/> Professional Standards</div>
+             <div className="flex items-center gap-1"><Paintbrush size={16}/> Painting Strategy</div>
+             <div className="flex items-center gap-1"><Wind size={16}/> Cleaning Logistics</div>
+          </div>
+          <p>© 2024 Business Growth Suite. Save your file frequently to prevent data loss.</p>
+        </footer>
+
+        {/* Success Toast */}
+        {showSuccess && (
+          <div className="fixed bottom-8 right-8 bg-emerald-600 text-white px-6 py-3 rounded-full shadow-2xl flex items-center gap-2 animate-bounce">
+            <Save size={20} />
+            Workbook Saved Successfully!
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default BusinessPlanWorkbook;
